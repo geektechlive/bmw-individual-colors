@@ -46,6 +46,17 @@ const RENAMES: ReadonlyArray<readonly [string, string, string]> = [
   ['Fire Orange', 'Fire Orange III', 'P7E'],
 ];
 
+test("Maritime Blue draws the cited PaintScratch colour, not BMW's sky-blue swatch, and says so (#101)", () => {
+  const ref = PAINT_REFERENCE['Maritime Blue'];
+  assert.equal(ref.code, 'P7P');
+  assert.equal(ref.source, 'bmw', 'the name still comes from BMW');
+  assert.equal(ref.hex, '#174275');
+  assert.equal(BMW_COLORS['Maritime Blue'], '#174275');
+  assert.equal(ref.noteSource, 'PaintScratch');
+  assert.match(ref.noteUrl ?? '', /paintscratch\.com\/colors\/bmw\/maritimblau-p7p/);
+  assert.match(ref.note ?? '', /colour/i);
+});
+
 test('every rename and merge resolves to the BMW name on read, and on write (#93)', () => {
   for (const [old, name, code] of RENAMES) {
     assert.equal(canonicalColorName(old), name, old);
@@ -192,12 +203,18 @@ test('every paint BMW lists draws with BMW\'s own hex', () => {
     paints: { code: string; effect: string; hex: string }[];
   };
   // hexOverrides exist only for label contrast on near-white paints; they still win.
-  const { hexOverrides } = JSON.parse(readFileSync('data/paint-rulings.json', 'utf8')) as { hexOverrides: Record<string, string> };
+  // citedHexOverrides replace a BMW swatch an owner reported wrong, with a cited source (#101).
+  const { hexOverrides, citedHexOverrides } = JSON.parse(readFileSync('data/paint-rulings.json', 'utf8')) as {
+    hexOverrides: Record<string, string>;
+    citedHexOverrides: Record<string, { hex: string }>;
+  };
   assert.ok(snapshot.paints.length > 150);
   for (const p of snapshot.paints) {
     const entry = Object.entries(PAINT_REFERENCE).find(([, r]) => r.code?.split(', ').includes(p.code));
     assert.ok(entry, `${p.code} missing`);
-    const expected = Object.hasOwn(hexOverrides, entry[0]) ? hexOverrides[entry[0]] : p.hex;
+    const expected = Object.hasOwn(citedHexOverrides, entry[0])
+      ? citedHexOverrides[entry[0]].hex
+      : Object.hasOwn(hexOverrides, entry[0]) ? hexOverrides[entry[0]] : p.hex;
     assert.equal(entry[1].hex.toLowerCase(), expected.toLowerCase(), `${entry[0]} (${p.code})`);
   }
   assert.equal(BMW_COLORS['Frozen Preciosa Red Metallic'], '#622129');

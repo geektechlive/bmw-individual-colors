@@ -50,3 +50,9 @@ The "existing hex wins" rule kept a wrong value for frozen paints. The old catal
 ## Addendum 2026-11-21: every BMW-listed paint uses BMW's hex (#99)
 
 This replaces the hex rule above, which was "the existing value wins, so nothing shifts visually". After #98, the owner ruled that all BMW-listed paints use BMW's own hex: "BMW owners are picky and know what the color should be." 51 paints changed. Some of BMW's swatches looked doubtful to us, such as San Marino Blue `#000685` and Dakar Yellow II `#f5e6ac`. They were taken anyway, because the BMW source is cited and a guess of ours is not. The two near-white contrast overrides still apply. Paints BMW no longer lists (archived) and unverified paints keep their approximations, because they have no BMW hex. The label-contrast test (`tests/unit/paint-page.test.ts`) passes for every paint with the new values.
+
+## Addendum 2026-11-29: a cited override where BMW's own swatch is wrong (#101)
+
+The owner of a Maritime Blue (P7P) G80 said the site draws the paint far too light: "It is a uni and does shift with lighting, but it never that light of a blue." BMW's swatch for P7P is `#7a9fd1`, a light sky blue. PaintScratch's P7P swatch photo averages `#174275` over its flat door panel. The same crop of their Portimao Blue (C31) photo averages `#1e2973` against BMW's `#1a2862`, so their photos agree with BMW where BMW is right. The owner chose to override P7P with PaintScratch's value and to show the citation on the paint page.
+
+The rule from #99 still holds, with one narrow exception. A BMW-listed paint keeps BMW's hex unless an owner of that paint reports it wrong AND a second cited source disagrees with BMW by a lot. Such overrides go in `citedHexOverrides` in `data/paint-rulings.json` with a note, a source name and a URL, and the paint page shows that note. A doubtful-looking swatch with no owner report is not enough (San Marino Blue and Dakar Yellow II stay as BMW gives them).

@@ -3,7 +3,8 @@
 //
 // The paint CODE is the identity; the name follows BMW. BMW_COLORS, COLOR_FAMILY_MAP and
 // COLOR_ALIASES in colors.ts are built from this file. Hex: BMW's own for every paint
-// BMW lists (#98, #99); archived paints have no BMW hex,
+// BMW lists (#98, #99), except a cited override where BMW's swatch is wrong (#101);
+// archived paints have no BMW hex,
 // so theirs are approximations (like the rest of the catalog, for display only).
 
 export type PaintSource = 'bmw' | 'archived' | 'us-doc' | 'unverified';
@@ -128,7 +129,7 @@ export const PAINT_REFERENCE: Readonly<Record<string, PaintReference>> = {
   "Maldives Blue II Metallic": { code: "A15", hex: "#446c88", family: "Blues", source: "bmw" },
   "Manhattan Metallic": { code: "C3D", hex: "#564c42", family: "Greens", source: "bmw" },
   "Marina Bay Blue Metallic": { code: "C1K", hex: "#072594", family: "Blues", source: "bmw" },
-  "Maritime Blue": { code: "P7P", hex: "#7a9fd1", family: "Blues", source: "bmw" },
+  "Maritime Blue": { code: "P7P", hex: "#174275", family: "Blues", source: "bmw", note: "Colour shown is from PaintScratch's P7P swatch. BMW's swatch (#7a9fd1) is far lighter than the real paint.", noteSource: "PaintScratch", noteUrl: "https://www.paintscratch.com/colors/bmw/maritimblau-p7p/" },
   "Mauritius Blue Metallic": { code: "287", hex: "#002e56", family: "Blues", source: "bmw" },
   "Melbourne Red Metallic": { code: "A75", hex: "#de4237", family: "Reds & Oranges", source: "bmw" },
   "Metropolitan Blue Metallic": { code: "R36", hex: "#2a4a7a", family: "Blues", source: "archived", url: "https://web.archive.org/web/20250306224640/https://individual.bmw-m.com/en-UK/G82-21HK-R36" },

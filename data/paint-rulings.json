@@ -121,6 +121,14 @@
   "Brilliant White Metallic": "#e6e8ea",
   "Frozen Brilliant White Metallic": "#e6e8e4"
  },
+ "citedHexOverrides": {
+  "Maritime Blue": {
+   "hex": "#174275",
+   "note": "Colour shown is from PaintScratch's P7P swatch. BMW's swatch (#7a9fd1) is far lighter than the real paint.",
+   "noteSource": "PaintScratch",
+   "noteUrl": "https://www.paintscratch.com/colors/bmw/maritimblau-p7p/"
+  }
+ },
  "unverified": [
   {
    "name": "Mexico Blue",
