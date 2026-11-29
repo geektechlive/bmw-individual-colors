@@ -8,6 +8,8 @@ Run `npx tsx scripts/post-to-bimmerpost.ts` to publish pending items to the foru
 
 ## [Unreleased]
 
+## [2026-11-29] https://g80.bimmerpost.com/forums/showpost.php?p=33089309 (thread 2237372); https://g80.bimmerpost.com/forums/showpost.php?p=33089310 (thread 2229924)
+
 - **Fixed:** Maritime Blue now shows as the darker blue the paint really is, not BMW's sky-blue swatch (#101)
 
 ## [2026-11-21] https://g80.bimmerpost.com/forums/showpost.php?p=33078404 (thread 2229924, posted with the owner's OK; the owner also posted by hand in thread 2237372)
