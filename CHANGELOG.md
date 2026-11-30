@@ -2,7 +2,8 @@
 
 Tracks changes to [mcolors.geektechlive.com](https://mcolors.geektechlive.com).  
 Run `npx tsx scripts/post-to-bimmerpost.ts --dry-run` to preview a post.  
-Run `npx tsx scripts/post-to-bimmerpost.ts` to publish pending items to the forum thread.
+Run `npx tsx scripts/post-to-bimmerpost.ts` to publish pending items to both registry threads.  
+Before posting, add a `Thanks: <names>` line under [Unreleased] naming whoever noted the issues; the script refuses without one.
 
 ---
 

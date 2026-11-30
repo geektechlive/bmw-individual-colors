@@ -26,6 +26,39 @@ export function readPending(changelog: string): string {
   return changelog.match(UNRELEASED)?.[1].trim() ?? '';
 }
 
+const THANKS_LINE = /^Thanks:[ \t]*(.*)$/m;
+
+/**
+ * Splits the `Thanks: <names>` line (who reported the issues) out of the pending entries
+ * (#102). The line stays in CHANGELOG.md so the history records who was credited.
+ */
+export function splitThanks(pending: string): { entries: string; thanks: string | null } {
+  const match = pending.match(THANKS_LINE);
+  if (!match) return { entries: pending, thanks: null };
+  const entries = pending.replace(THANKS_LINE, '').replace(/\n{3,}/g, '\n\n').trim();
+  return { entries, thanks: match[1].trim() || null };
+}
+
+const SITE_LINK = '[URL=https://mcolors.geektechlive.com]mcolors.geektechlive.com[/URL]';
+const RULE = '-------------------';
+
+/** The forum post: a formal changelog with a thanks line and the owner's sign-off (#102). */
+export function composePost(entriesBBCode: string, thanks: string | null): string {
+  const who = thanks?.trim();
+  if (!who) throw new Error('Add a "Thanks: <names>" line under [Unreleased] in CHANGELOG.md: who noted these issues?');
+  return [
+    `[B]Changelog for ${SITE_LINK}[/B]`,
+    RULE,
+    entriesBBCode,
+    RULE,
+    `Thanks to ${who} for noting the issues.`,
+    `Check out ${SITE_LINK} to see the updates!`,
+    '',
+    'Thanks,',
+    'geektechlive',
+  ].join('\n');
+}
+
 /** vBulletin redirects to showthread.php?p=N#postN; the changelog keeps showpost.php?p=N. */
 export function postLink(url: string): string {
   const p = url.match(/[?&]p=(\d+)/)?.[1];

@@ -21,7 +21,7 @@ import { createHash } from 'crypto';
 import { readFileSync, writeFileSync, existsSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
-import { FORUM_THREADS, markPosted, postLink, readPending, type ForumThread, type PostedThread } from './lib/forum-post';
+import { FORUM_THREADS, composePost, markPosted, postLink, readPending, splitThanks, type ForumThread, type PostedThread } from './lib/forum-post';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -381,14 +381,8 @@ async function main() {
     return;
   }
 
-  const bbcode = mdToBBCode(pending);
-  const footer = [
-    '',
-    '[SIZE=1][COLOR=gray]—[/COLOR][/SIZE]',
-    `[SIZE=1][COLOR=gray]Posted by registry automation · [URL=https://mcolors.geektechlive.com]mcolors.geektechlive.com[/URL][/COLOR][/SIZE]`,
-  ].join('\n');
-
-  const fullMessage = bbcode + footer;
+  const { entries, thanks } = splitThanks(pending);
+  const fullMessage = composePost(mdToBBCode(entries), thanks);
 
   console.log('\n══════════════════════════════════════');
   console.log('  BBCode preview');
