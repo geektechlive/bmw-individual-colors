@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { FORUM_THREADS, composePost, markPosted, postLink, readPending, splitThanks } from '../../scripts/lib/forum-post';
+import { FORUM_THREADS, composePost, markPosted, parseReplyArgs, postLink, readPending, splitThanks } from '../../scripts/lib/forum-post';
 
 // #100: changelog updates go to both registry threads, and recording them must not disturb
 // older sections.
@@ -104,6 +104,18 @@ test('markPosted keeps the Thanks line with the entries it credits', () => {
   const withThanks = CHANGELOG.replace('- **Added:** other thing (#98)\n', '- **Added:** other thing (#98)\n\nThanks: jkkh\n');
   const out = markPosted(withThanks, '2026-11-29', [{ threadId: '2237372', url: 'u' }]);
   assert.ok(out.includes('(#98)\n\nThanks: jkkh\n\n## [2026-11-20]'), out);
+});
+
+// #103: a one-off reply (a reviewed message) goes to exactly one registry thread.
+test('parseReplyArgs picks the reply file and a configured thread, or nothing', () => {
+  assert.equal(parseReplyArgs(['--dry-run']), null);
+  assert.deepEqual(parseReplyArgs(['--reply', 'msg.txt', '--thread', '2229924', '--dry-run']), {
+    file: 'msg.txt',
+    thread: FORUM_THREADS[1],
+  });
+  assert.throws(() => parseReplyArgs(['--reply', 'msg.txt']), /--thread/);
+  assert.throws(() => parseReplyArgs(['--reply', 'msg.txt', '--thread', '123']), /not a registry thread/);
+  assert.throws(() => parseReplyArgs(['--reply', '--thread', '2229924']), /--reply/);
 });
 
 test('markPosted notes a thread that failed, and refuses when nothing is pending', () => {

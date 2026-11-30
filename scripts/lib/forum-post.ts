@@ -59,6 +59,23 @@ export function composePost(entriesBBCode: string, thanks: string | null): strin
   ].join('\n');
 }
 
+/**
+ * `--reply <file> --thread <id>`: a one-off, already reviewed message for one registry thread
+ * (#103). Null when the script should post the changelog instead.
+ */
+export function parseReplyArgs(argv: readonly string[]): { file: string; thread: ForumThread } | null {
+  const at = argv.indexOf('--reply');
+  if (at === -1) return null;
+  const file = argv[at + 1];
+  if (!file || file.startsWith('--')) throw new Error('--reply needs a message file');
+  const t = argv.indexOf('--thread');
+  const id = t === -1 ? undefined : argv[t + 1];
+  if (!id || id.startsWith('--')) throw new Error('--reply needs --thread <id>');
+  const thread = FORUM_THREADS.find((x) => x.id === id);
+  if (!thread) throw new Error(`${id} is not a registry thread (${FORUM_THREADS.map((x) => x.id).join(', ')})`);
+  return { file, thread };
+}
+
 /** vBulletin redirects to showthread.php?p=N#postN; the changelog keeps showpost.php?p=N. */
 export function postLink(url: string): string {
   const p = url.match(/[?&]p=(\d+)/)?.[1];

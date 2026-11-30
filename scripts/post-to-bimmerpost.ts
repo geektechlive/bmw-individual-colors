@@ -21,7 +21,7 @@ import { createHash } from 'crypto';
 import { readFileSync, writeFileSync, existsSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
-import { FORUM_THREADS, composePost, markPosted, postLink, readPending, splitThanks, type ForumThread, type PostedThread } from './lib/forum-post';
+import { FORUM_THREADS, composePost, markPosted, parseReplyArgs, postLink, readPending, splitThanks, type ForumThread, type PostedThread } from './lib/forum-post';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -371,8 +371,40 @@ function mdToBBCode(markdown: string): string {
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
 
+/** Logs in with the env credentials; exits when they are missing. */
+async function loginFromEnv(): Promise<CookieJar> {
+  const username = process.env.BIMMERPOST_USERNAME;
+  const password = process.env.BIMMERPOST_PASSWORD;
+  if (!username || !password) {
+    console.error('Error: Set BIMMERPOST_USERNAME and BIMMERPOST_PASSWORD in .env.local');
+    process.exit(1);
+  }
+  console.log(`Logging in as ${username}...`);
+  const jar = new CookieJar();
+  await login(jar);
+  console.log('Logged in.');
+  return jar;
+}
+
+/** A one-off reviewed reply to one registry thread (#103). CHANGELOG.md is not touched. */
+async function postReply(file: string, thread: ForumThread, dryRun: boolean): Promise<void> {
+  const message = readFileSync(file, 'utf8').trim();
+  if (!message) throw new Error(`${file} is empty`);
+  if (message.length > MAX_POST_LENGTH) throw new Error(`Reply is ${message.length} chars, over ${MAX_POST_LENGTH}`);
+  console.log(`\nReply to thread ${thread.id} (${thread.name}):\n\n${message}\n`);
+  if (dryRun) {
+    console.log('[dry-run] Stopped before posting. Remove --dry-run to publish.');
+    return;
+  }
+  const jar = await loginFromEnv();
+  const fields = await fetchReplyForm(jar, thread);
+  console.log(`Posted: ${postLink(await submitReply(jar, thread, fields, message))}`);
+}
+
 async function main() {
   const dryRun = process.argv.includes('--dry-run');
+  const reply = parseReplyArgs(process.argv.slice(2));
+  if (reply) return postReply(reply.file, reply.thread, dryRun);
   const changelogPath = join(ROOT, 'CHANGELOG.md');
 
   const pending = readPending(readFileSync(changelogPath, 'utf8'));
@@ -402,17 +434,7 @@ async function main() {
     return;
   }
 
-  const username = process.env.BIMMERPOST_USERNAME;
-  const password = process.env.BIMMERPOST_PASSWORD;
-  if (!username || !password) {
-    console.error('Error: Set BIMMERPOST_USERNAME and BIMMERPOST_PASSWORD in .env.local');
-    process.exit(1);
-  }
-
-  console.log(`Logging in as ${username}...`);
-  const jar = new CookieJar();
-  await login(jar);
-  console.log('Logged in.');
+  const jar = await loginFromEnv();
 
   const posted: PostedThread[] = [];
   const failed: string[] = [];
